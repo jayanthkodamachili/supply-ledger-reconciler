@@ -1,18 +1,25 @@
-<div align="center">
+<p align="center">
+  <img src="docs/banner.svg" alt="supply-ledger-reconciler banner" width="100%">
+</p>
 
-<img src="docs/banner.svg" alt="supply-ledger-reconciler banner" width="100%" />
+<p align="center">
+  <a href="https://github.com/jayanthkodamachili/supply-ledger-reconciler/actions/workflows/ci.yml"><img src="https://github.com/jayanthkodamachili/supply-ledger-reconciler/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://jayanthkodamachili.github.io/supply-ledger-reconciler/"><img src="https://img.shields.io/badge/Interactive_Explorer-GitHub_Pages-1f6feb" alt="Interactive Explorer"></a>
+  <img src="https://img.shields.io/badge/python-3.11%2B-60a5fa" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/tests-75%20passed-2dd4bf" alt="Tests">
+  <img src="https://img.shields.io/badge/coverage-96.53%25-2dd4bf" alt="Coverage">
+  <img src="https://img.shields.io/badge/license-MIT-94a3b8" alt="License: MIT">
+</p>
 
-[![CI](https://github.com/jayanthkodamachili/supply-ledger-reconciler/actions/workflows/ci.yml/badge.svg)](https://github.com/jayanthkodamachili/supply-ledger-reconciler/actions/workflows/ci.yml)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-60a5fa)
-![Tests](https://img.shields.io/badge/tests-75%20passed-2dd4bf)
-![Coverage](https://img.shields.io/badge/coverage-96.53%25-2dd4bf)
-![License: MIT](https://img.shields.io/badge/license-MIT-94a3b8)
+<p align="center">
+  <strong>Auditing phantom inventory and understated stock in high-water-mark lakehouse pipelines vs. bitemporal Bronze-Silver-Gold SQL and PySpark reconciliation.</strong>
+</p>
 
-**Auditing phantom inventory and understated stock in high-water-mark lakehouse pipelines vs. bitemporal Bronze-Silver-Gold SQL and PySpark reconciliation.**
-
-[Interactive GitHub Pages Explorer](https://jayanthkodamachili.github.io/supply-ledger-reconciler/) | [Architecture ADRs](docs/adr/) | [Experiment Receipts](docs/metrics.json)
-
-</div>
+<p align="center">
+  <a href="https://jayanthkodamachili.github.io/supply-ledger-reconciler/">Interactive GitHub Pages Explorer</a> &middot;
+  <a href="docs/adr/">Architecture ADRs</a> &middot;
+  <a href="docs/metrics.json">Experiment Receipts</a>
+</p>
 
 ## The Impossibility
 
