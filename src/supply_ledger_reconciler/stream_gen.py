@@ -80,7 +80,7 @@ def generate_bronze_stream(
     ingest_days = np.where(is_backdated, event_days + back_lag, ingest_days)
     tags = np.where(is_backdated, "backdated_adjustment", tags)
 
-    # Quantities: POS sales negative, PO receipts positive, adjustments mostly negative shrink/return
+    # Quantities: POS sales negative, PO receipts positive, adjustments mostly negative
     pos_qty = -rng.integers(1, 14, size=base_n)
     po_qty = rng.integers(15, 75, size=base_n)
     adj_sign = np.where(rng.random(base_n) < 0.75, -1, 1)

@@ -1,0 +1,9 @@
+{
+  "experiment": "exp4_idempotency_crash_replay",
+  "replayed_retry_rows": 3000,
+  "silver_qty_drift_after_crash_replay": 0.0,
+  "silver_val_error_after_crash_usd": 0.0,
+  "watermark_error_before_replay_usd": 1995594.69,
+  "watermark_error_after_replay_usd": 1887605.34,
+  "watermark_additional_drift_usd": 107989.35
+}

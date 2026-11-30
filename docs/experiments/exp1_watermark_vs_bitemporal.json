@@ -1,0 +1,21 @@
+{
+  "experiment": "exp1_watermark_vs_bitemporal",
+  "bronze_rows_total": 53400,
+  "silver_unique_events": 50000,
+  "quarantined_conflict_events": 253,
+  "quarantined_conflict_usd": 116029.73,
+  "escaped_beyond_lookback_events": 0,
+  "lookback_window_days": 14,
+  "reprocess_multiplier": 15.0,
+  "total_lanes": 240,
+  "watermark_diverged_lanes": 240,
+  "bounded_diverged_lanes": 0,
+  "silent_negative_lanes": 0,
+  "watermark_freshness_lag_days": 0.0,
+  "phantom_inventory_usd": 27882.95,
+  "understated_inventory_usd": 1967711.74,
+  "watermark_abs_error_usd": 1995594.69,
+  "bounded_abs_error_usd": 0.0,
+  "bounded_phantom_usd": 0.0,
+  "bounded_understated_usd": 0.0
+}
