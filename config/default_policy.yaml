@@ -1,0 +1,28 @@
+# Policy configuration for supply-ledger-reconciler.
+# All stream volumes, late-arrival rates, lookback windows, and alert tolerances live here.
+
+seed: 20261204
+
+stream:
+  num_skus: 60
+  num_warehouses: 4
+  horizon_days: 90
+  base_events: 50000
+  start_date: "2025-07-01"
+
+anomalies:
+  # Share of PO receipts arriving late (1 to 10 days after event_day)
+  late_receipt_rate: 0.14
+  max_late_days: 10
+  # Share of adjustment events backdated before the current watermark
+  backdated_adjustment_rate: 0.06
+  # Share of Bronze events replayed by at-least-once ingestion retries
+  duplicate_replay_rate: 0.07
+  # Share of duplicate replays whose qty_delta mutates (ERP edit resend -> quarantine)
+  mutated_payload_conflict_rate: 0.08
+
+reconciliation:
+  # Default bitemporal restatement lookback window in days (null = unbounded full replay)
+  lookback_window_days: 14
+  # Dollar valuation divergence threshold triggering CLI exit code 2
+  divergence_alert_usd: 1000.0

@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+docs/experiments/*.json linguist-generated=true
+docs/metrics.json linguist-generated=true
+docs/video/manifest.json linguist-generated=true
+docs/*.svg linguist-generated=true
+docs/screenshots/*.png linguist-generated=true
+assets/*.png linguist-generated=true
+
+sql/*.sql linguist-detectable=true
+scripts/*.sh linguist-detectable=true
+docs/index.html linguist-detectable=true
+Dockerfile linguist-detectable=true
+Makefile linguist-detectable=true
