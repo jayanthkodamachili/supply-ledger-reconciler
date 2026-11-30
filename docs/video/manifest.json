@@ -1,0 +1,16 @@
+{
+  "segments": [
+    {
+      "title": "Default 53.4k events (14d lookback): $1.99M watermark error at 0.0d lag (exit 2)",
+      "command": "python3 -m supply_ledger_reconciler.cli audit --policy config/default_policy.yaml",
+      "exit_code": 2,
+      "wall_time_sec": 1.279
+    },
+    {
+      "title": "3-day lookback window: $1.66M still escapes across 239/240 lanes (exit 2)",
+      "command": "python3 -m supply_ledger_reconciler.cli audit --policy config/default_policy.yaml --lookback-days 3",
+      "exit_code": 2,
+      "wall_time_sec": 1.34
+    }
+  ]
+}

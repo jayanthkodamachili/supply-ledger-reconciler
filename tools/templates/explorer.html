@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>supply-ledger-reconciler | Interactive Medallion Explorer</title>
+  <style>
+    :root {
+      --bg: #090d16; --card: #172033; --border: #2a3a54; --text: #e2e8f0;
+      --muted: #94a3b8; --blue: #60a5fa; --purple: #c084fc; --teal: #2dd4bf;
+      --red: #f87171; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; color: var(--blue); }
+    .lead { color: var(--muted); max-width: 840px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 24px 0; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; }
+    .bad { color: var(--red); } .good { color: var(--teal); } .warn { color: var(--amber); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; }
+    .tab {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--blue); color: #090d16; border-color: var(--blue); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    footer { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+    a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>supply-ledger-reconciler</h1>
+      <p class="lead">
+        A daily warehouse inventory snapshot built from latest-timestamp watermarks cannot detect
+        late-arriving purchase order receipts or backdated shipment adjustments, so row counts and
+        freshness checks read green while on-hand balances are silently wrong.
+      </p>
+    </header>
+
+    <section class="grid" id="kpi-grid"></section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="exp1">Exp 1: Watermark vs. Bitemporal</button>
+      <button class="tab" data-tab="exp2">Exp 2: Lookback Trade-Off</button>
+      <button class="tab" data-tab="exp3">Exp 3: Corruption Modes</button>
+      <button class="tab" data-tab="exp4">Exp 4: Crash Replay</button>
+    </div>
+
+    <section class="panel" id="panel-content"></section>
+
+    <footer>
+      Generated offline from <code>docs/metrics.json</code> and <code>docs/experiments/*.json</code>.
+      Reproduce with <code>make verify</code>.
+      <a href="https://github.com/jayanthkodamachili/supply-ledger-reconciler">View repository on GitHub</a>.
+    </footer>
+  </div>
+
+  <script>
+    const DATA = __EMBEDDED_JSON__;
+    const fmtUsd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function renderKpis() {
+      const m = DATA.metrics;
+      const items = [
+        { label: "Watermark Error (0.0d Lag)", val: fmtUsd(m.watermark_abs_error_usd), cls: "bad" },
+        { label: "3d Lookback Escaped", val: fmtUsd(m.lb3_escaped_error_usd), cls: "warn" },
+        { label: "Quarantined ERP Conflicts", val: m.quarantined_conflict_events + " (" + fmtUsd(m.quarantined_conflict_usd) + ")", cls: "warn" },
+        { label: "Crash Replay Silver Drift", val: m.silver_qty_drift_after_crash_replay.toFixed(1) + " units", cls: "good" },
+        { label: "Verified Suite", val: m.tests_total + " tests (" + m.coverage_line_pct + "%)", cls: "" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = items.map(i => `
+        <div class="kpi"><div class="kpi-label">${i.label}</div><div class="kpi-val ${i.cls}">${i.val}</div></div>`).join("");
+    }
+
+    function renderExp1() {
+      const e = DATA.e1;
+      return `
+        <h2>Experiment 1: Watermark vs. Bitemporal Medallion (${e.bronze_rows_total.toLocaleString()} Bronze Events)</h2>
+        <table>
+          <thead><tr><th>Metric</th><th class="num">Naive Watermark</th><th class="num">Bitemporal Silver (14d)</th></tr></thead>
+          <tbody>
+            <tr><td>Reported Freshness Lag</td><td class="num">0.0 days</td><td class="num">0.0 days</td></tr>
+            <tr><td>Diverged SKU-Warehouse Lanes</td><td class="num bad">${e.watermark_diverged_lanes} / ${e.total_lanes}</td><td class="num good">${e.bounded_diverged_lanes} / ${e.total_lanes}</td></tr>
+            <tr><td>Phantom Inventory Overstated</td><td class="num warn">${fmtUsd(e.phantom_inventory_usd)}</td><td class="num good">$0.00</td></tr>
+            <tr><td>Understated Inventory</td><td class="num bad">${fmtUsd(e.understated_inventory_usd)}</td><td class="num good">$0.00</td></tr>
+            <tr><td><strong>Total Absolute Valuation Error</strong></td><td class="num bad"><strong>${fmtUsd(e.watermark_abs_error_usd)}</strong></td><td class="num good"><strong>$0.00</strong></td></tr>
+          </tbody>
+        </table>`;
+    }
+
+    function renderExp2() {
+      const rows = DATA.e2.sweep.map(r => `
+        <tr>
+          <td>${r.lookback_days}d</td>
+          <td class="num">${r.reprocess_multiplier}x</td>
+          <td class="num">${r.escaped_events.toLocaleString()}</td>
+          <td class="num">${r.diverged_lanes} / 240</td>
+          <td class="num ${r.escaped_val_error_usd > 0 ? 'bad' : 'good'}">${fmtUsd(r.escaped_val_error_usd)}</td>
+        </tr>`).join("");
+      return `
+        <h2>Experiment 2: Lookback Restatement Window vs. Escaped Divergence</h2>
+        <p>A 3-day restatement window (4.0x reprocessing cost) still leaks <strong>${fmtUsd(DATA.e2.lb3_escaped_error_usd)}</strong> across <strong>${DATA.e2.lb3_diverged_lanes} of 240 lanes</strong>. Zero error requires a <strong>${DATA.e2.min_zero_error_lookback_days}-day</strong> lookback.</p>
+        <table>
+          <thead><tr><th>Lookback</th><th class="num">Compute Mult.</th><th class="num">Escaped Events</th><th class="num">Diverged Lanes</th><th class="num">Escaped Error ($)</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderExp3() {
+      const rows = DATA.e3.modes.map(m => `
+        <tr>
+          <td><code>${m.mode}</code></td>
+          <td class="num">${m.watermark_diverged_lanes} / 240</td>
+          <td class="num warn">${fmtUsd(m.phantom_inventory_usd)}</td>
+          <td class="num bad">${fmtUsd(m.understated_inventory_usd)}</td>
+          <td class="num">${fmtUsd(m.watermark_abs_error_usd)}</td>
+          <td class="num">${m.quarantined_conflict_events} (${fmtUsd(m.quarantined_conflict_usd)})</td>
+        </tr>`).join("");
+      return `
+        <h2>Experiment 3: Corruption Mode Attribution &amp; Error Cancellation</h2>
+        <table>
+          <thead><tr><th>Corruption Mode</th><th class="num">Lanes</th><th class="num">Phantom ($)</th><th class="num">Understated ($)</th><th class="num">Abs Error ($)</th><th class="num">Quarantined</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderExp4() {
+      const e = DATA.e4;
+      return `
+        <h2>Experiment 4: Crash-Replay Idempotency (${e.replayed_retry_rows.toLocaleString()} Replayed Retry Rows)</h2>
+        <table>
+          <thead><tr><th>Pipeline</th><th class="num">Error Before Crash</th><th class="num">Error After Crash Replay</th><th class="num">Additional Drift</th></tr></thead>
+          <tbody>
+            <tr><td>Bitemporal Silver (Global <code>event_id</code>)</td><td class="num good">$0.00</td><td class="num good">${fmtUsd(e.silver_val_error_after_crash_usd)}</td><td class="num good">0.0 units</td></tr>
+            <tr><td>Naive Watermark (Batch-Local Dedup)</td><td class="num bad">${fmtUsd(e.watermark_error_before_replay_usd)}</td><td class="num bad">${fmtUsd(e.watermark_error_after_replay_usd)}</td><td class="num warn">${fmtUsd(e.watermark_additional_drift_usd)}</td></tr>
+          </tbody>
+        </table>`;
+    }
+
+    function showTab(name) {
+      const el = document.getElementById("panel-content");
+      if (name === "exp1") el.innerHTML = renderExp1();
+      if (name === "exp2") el.innerHTML = renderExp2();
+      if (name === "exp3") el.innerHTML = renderExp3();
+      if (name === "exp4") el.innerHTML = renderExp4();
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        showTab(btn.dataset.tab);
+      });
+    });
+
+    renderKpis();
+    showTab("exp1");
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "screenshots": [
+    {
+      "file": "docs/screenshots/reconciler_overview.png",
+      "source_data": [
+        "docs/metrics.json",
+        "docs/experiments/exp2_lookback_window_tradeoff.json",
+        "docs/experiments/exp3_corruption_mode_attribution.json"
+      ],
+      "legible_light_background": true
+    }
+  ]
+}

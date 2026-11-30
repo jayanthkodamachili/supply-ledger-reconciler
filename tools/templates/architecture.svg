@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360">
+  <rect width="1100" height="360" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="32" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#0f172a">Architecture: Bronze Event Log to Silver Quarantine &amp; Gold Divergence Audit</text>
+
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <rect x="32" y="74" width="220" height="96" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+    <text x="142" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">1. Bronze Immutable Log</text>
+    <text x="142" y="128" text-anchor="middle" font-size="11" fill="#334155">53,400 events (240 lanes)</text>
+    <text x="142" y="146" text-anchor="middle" font-size="11" fill="#334155">Late POs, backdates, retries</text>
+
+    <rect x="292" y="74" width="235" height="96" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="409" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">2. Silver Bitemporal SQL</text>
+    <text x="409" y="128" text-anchor="middle" font-size="11" fill="#334155">Global event_id idempotency</text>
+    <text x="409" y="146" text-anchor="middle" font-size="11" fill="#334155">Optional PySparkAdapter</text>
+
+    <rect x="568" y="74" width="235" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="685" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">3. Quarantine &amp; Lookback</text>
+    <text x="685" y="128" text-anchor="middle" font-size="11" fill="#334155">Mutated event_id conflicts</text>
+    <text x="685" y="146" text-anchor="middle" font-size="11" fill="#334155">0d to 14d restatement sweep</text>
+
+    <rect x="844" y="74" width="224" height="96" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="956" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">4. Gold Divergence Audit</text>
+    <text x="956" y="128" text-anchor="middle" font-size="11" fill="#334155">Watermark vs. Bitemporal</text>
+    <text x="956" y="146" text-anchor="middle" font-size="11" fill="#334155">Phantom &amp; understated $</text>
+
+    <rect x="292" y="226" width="511" height="90" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="1.8"/>
+    <text x="547" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">5. Crash-Replay Harness, Receipts &amp; GitHub Pages</text>
+    <text x="547" y="280" text-anchor="middle" font-size="11" fill="#334155">3,000-row crash replay -&gt; 0.0 Silver drift | README-strict receipts</text>
+    <text x="547" y="298" text-anchor="middle" font-size="11" fill="#334155">JVM-free CI matrix (Python 3.11, 3.12, 3.13) + docs/index.html</text>
+  </g>
+
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+      </marker>
+    </defs>
+    <line x1="252" y1="122" x2="286" y2="122"/>
+    <line x1="527" y1="122" x2="562" y2="122"/>
+    <line x1="803" y1="122" x2="838" y2="122"/>
+    <path d="M 956 170 L 956 271 L 809 271"/>
+  </g>
+</svg>
